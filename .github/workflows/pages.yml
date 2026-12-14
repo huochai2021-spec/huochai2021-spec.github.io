@@ -3,19 +3,13 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-
-
 permissions:
   contents: read
   pages: write
   id-token: write
-
-
 concurrency:
   group: pages
   cancel-in-progress: false
-
-
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -28,8 +22,11 @@ jobs:
       - name: Extract portfolio
         run: |
           cat portfolio.zip.part-* > portfolio.zip
-          echo "41a35c382881012dba58779c00f5a06f4dfcc2f30fe035c4e7efaf4b692a2f50  portfolio.zip" | sha256sum -c -
+          echo "41a35c382881012dba58779c00f5a06f4dfcc2f30fe035c4e7efaf4b692a2f50 portfolio.zip" | sha256sum -c -
           unzip -q portfolio.zip -d site
+          if compgen -G "portfolio-updates.zip.part-*" > /dev/null; then
+            cat portfolio-updates.zip.part-* > portfolio-updates.zip
+          fi
           if [ -f portfolio-updates.zip ]; then
             unzip -oq portfolio-updates.zip -d site
           fi
@@ -40,4 +37,3 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
-
